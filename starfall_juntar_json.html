@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Starfall · Juntar JSON</title>
+<style>
+:root{--bg:#06080f;--tx:#eef2fa;--mu:#8e9ab2;--ln:rgba(255,255,255,.09);--gd:#a9b8e8;--cy:#74ecff;--ok:#35f2a0;--bad:#ff8a8a;--warn:#ffb54a;color-scheme:dark;box-sizing:border-box}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);overflow-x:hidden}
+.amb{position:fixed;inset:-20%;pointer-events:none;z-index:0;background:radial-gradient(40% 36% at 12% 8%,rgba(255,170,60,.16),transparent 70%),radial-gradient(44% 40% at 92% 96%,rgba(70,160,255,.15),transparent 70%),radial-gradient(30% 30% at 70% 20%,rgba(150,90,255,.1),transparent 70%);animation:dr 18s ease-in-out infinite alternate}
+@keyframes dr{to{transform:translate(3%,2%) scale(1.06)}}
+.bar{position:sticky;top:0;z-index:5;min-height:56px;display:flex;align-items:center;gap:12px;padding:8px max(18px,env(safe-area-inset-right,0px)) 8px max(18px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--ln);background:rgba(6,8,15,.78);backdrop-filter:blur(16px)}
+.logo{font:800 17px/1 Inter,system-ui,sans-serif;letter-spacing:.3em;display:flex;align-items:baseline;gap:12px;white-space:nowrap}
+.logo b{color:var(--gd);font-weight:800}
+.logo span{font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.26em;color:var(--mu);padding-left:12px;border-left:1px solid var(--ln)}
+.sp{flex:1}
+.cnt{display:flex;align-items:center;gap:8px;padding:9px 15px;border-radius:999px;background:rgba(169,184,232,.1);border:1px solid rgba(169,184,232,.3);color:var(--gd);font:700 13px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:28px max(18px,env(safe-area-inset-left,0px)) 120px}
+h1{margin:0 0 6px;font:800 clamp(26px,4.4vw,46px)/1.05 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.03em}
+.lead{margin:0 0 24px;max-width:62ch;color:#b6c0d6;font-size:15px;line-height:1.6}
+button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 13px/1 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.04em;color:var(--tx);padding:11px 18px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--ln);transition:background .2s,transform .2s,box-shadow .2s;white-space:nowrap}
+button:hover{background:rgba(255,255,255,.13);transform:translateY(-1px)}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+button[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+button.cta{color:#0c1226;border:0;background:linear-gradient(135deg,#d4dcf7,#97a8dc);box-shadow:0 8px 24px rgba(151,168,220,.3)}
+button.cta:hover{background:linear-gradient(135deg,#e2e8fb,#a9b8e8);box-shadow:0 10px 30px rgba(151,168,220,.5)}
+button.cta[disabled]{box-shadow:none}
+button.eqp{color:#04130c;border:0;background:linear-gradient(135deg,#8dffd0,#35f2a0)}
+button.sm{padding:8px 13px;font-size:12px}
+button.on{color:#7dffc4;background:rgba(53,242,160,.1);border-color:rgba(53,242,160,.35)}
+button.danger:hover{color:var(--bad);border-color:rgba(255,138,138,.4)}
+.drop{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:46px 20px;border:1.5px dashed rgba(169,184,232,.35);border-radius:22px;background:linear-gradient(165deg,rgba(255,255,255,.05),rgba(255,255,255,.012));color:var(--mu);transition:border-color .25s,background .25s,box-shadow .25s}
+.drop.over{border-color:var(--cy);background:rgba(116,236,255,.07);box-shadow:0 0 40px -10px var(--cy)}
+.drop h3{margin:0;color:var(--tx);font:700 18px/1 Inter,system-ui,sans-serif;letter-spacing:.08em}
+.drop p{margin:0;max-width:52ch;font-size:13.5px;line-height:1.6}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sh{margin:34px 0 14px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--mu)}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:30px 0 4px}
+.tools input[type=search]{flex:1 1 200px;min-width:0}
+input[type=text],input[type=search]{all:unset;box-sizing:border-box;padding:11px 16px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--ln);color:var(--tx);font:500 13px/1 Inter,system-ui,sans-serif;letter-spacing:.03em}
+input::placeholder{color:var(--mu)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:16px}
+.card{--a:#9fb8e8;position:relative;display:flex;flex-direction:column;gap:6px;padding:12px 12px 14px;border-radius:20px;background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.015));border:1px solid var(--ln);transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s;animation:v .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes v{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card:hover{transform:translateY(-4px);border-color:var(--a);box-shadow:0 16px 36px rgba(0,0,0,.45),0 0 32px -10px var(--a)}
+.card.dup{border-color:rgba(255,138,138,.6);box-shadow:0 0 30px -10px var(--bad)}
+.stg{position:relative;height:84px;border-radius:14px;overflow:hidden;background:radial-gradient(70% 90% at 50% 120%,color-mix(in srgb,var(--a) 45%,transparent),transparent 70%),linear-gradient(#0b0f1c,#070913);display:flex;align-items:center;justify-content:center}
+.stg i{font:normal 34px/1 system-ui,sans-serif;filter:drop-shadow(0 0 12px var(--a))}
+.tag{position:absolute;top:8px;left:8px;font:700 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:6px 9px;border-radius:999px;background:rgba(0,0,0,.5);backdrop-filter:blur(6px)}
+.tag.k{left:auto;right:8px;color:var(--cy)}
+.card h3{margin:8px 4px 0;font:700 15px/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;overflow-wrap:anywhere}
+.meta{margin:0 4px;color:var(--mu);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.meta code{font:600 11.5px/1 ui-monospace,Menlo,Consolas,monospace;color:#c6d0e8}
+.warn{margin:2px 4px 0;color:var(--bad);font-size:12px;font-weight:600}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 4px 0}
+.pr{font:700 15px/1 Inter,system-ui,sans-serif;color:var(--gd);font-variant-numeric:tabular-nums}
+.empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:var(--mu);padding:56px 20px;border:1px dashed var(--ln);border-radius:22px;margin-top:16px}
+.empty h3{margin:0;color:var(--tx);font:700 16px/1 Inter,system-ui,sans-serif;letter-spacing:.08em}
+.log{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.log li{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--ln);font-size:13px;color:var(--mu)}
+.log li b{font-weight:600;color:var(--tx);overflow-wrap:anywhere}
+.log li.bad{border-color:rgba(255,138,138,.35)}.log li.bad span{color:var(--bad)}
+.log li.good span{color:#7dffc4}
+.log li span{text-align:right;overflow-wrap:anywhere}
+.dock{position:fixed;z-index:6;left:0;right:0;bottom:0;padding:12px max(18px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));background:rgba(6,8,15,.9);backdrop-filter:blur(16px);border-top:1px solid var(--ln)}
+.dock .in{max-width:1180px;margin:0 auto;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.dock input{flex:1 1 220px;min-width:0}
+.dock .msg{flex:1 1 100%;font-size:12.5px;color:var(--warn);font-weight:600}
+.toast{position:fixed;z-index:9;left:50%;bottom:104px;transform:translate(-50%,30px);opacity:0;max-width:calc(100vw - 32px);padding:13px 22px;border-radius:999px;background:rgba(14,18,30,.95);border:1px solid rgba(169,184,232,.45);color:var(--tx);font:600 13px/1.3 Inter,system-ui,sans-serif;letter-spacing:.04em;text-align:center;transition:.35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.basebox{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;padding:13px 16px;border-radius:14px;background:rgba(116,236,255,.06);border:1px solid rgba(116,236,255,.25);color:#b6c0d6;font-size:13px;line-height:1.5}.basebox b{color:var(--tx)}.basebox .nw{color:#7dffc4;font-weight:700}
+.tag.o{top:auto;bottom:8px;left:8px;color:var(--mu)}.tag.o.nw{color:#7dffc4}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:22px}
+.how div{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--ln);color:#b6c0d6;font-size:13px;line-height:1.55}
+.how b{display:block;margin-bottom:4px;color:var(--gd);font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+[hidden]{display:none!important}
+@media (max-width:640px){.logo span{display:none}.logo{letter-spacing:.16em;font-size:14px}.drop{padding:34px 16px}}
+@media (prefers-reduced-motion:reduce){.amb,.card{animation:none}}
+</style>
+</head>
+<body>
+<div class="amb"></div>
+<header class="bar">
+  <div class="logo"><b>STAR</b>FALL<span>JUNTAR JSON</span></div>
+  <div class="sp"></div>
+  <div class="cnt" id="cnt">0 diseños</div>
+</header>
+
+<main>
+  <h1>Juntar JSON</h1>
+  <p class="lead">Junta tus archivos de personajes, pistolas, sables, herramientas y estelas en <b>un solo paquete</b> para importarlo de golpe en Starfall. ¿Ya tienes un archivo grande con varias skins? Ábrelo con <b>«Abrir mi paquete»</b>, añádele uno o más diseños y descárgalo actualizado.</p>
+
+  <div class="drop" id="drop">
+    <h3>SUELTA AQUÍ TUS JSON</h3>
+    <p>Elige tu paquete grande (si ya tienes uno) y después los diseños nuevos que quieras meterle. También puedes soltar los archivos aquí encima.</p>
+    <div class="row" style="justify-content:center">
+      <button class="cta" id="pickBase" type="button">📂 Abrir mi paquete (archivo grande)</button>
+      <button id="pick" type="button">＋ Añadir diseños</button>
+    </div>
+    <input id="file" type="file" accept=".json,application/json" multiple hidden>
+  </div>
+
+  <div class="how">
+    <div><b>1 · Abre</b>Si ya tienes un paquete con varias skins, ábrelo como base. Si no, salta al paso 2.</div>
+    <div><b>2 · Añade</b>Mete uno o varios JSON sueltos (o más paquetes). Los repetidos se detectan solos.</div>
+    <div><b>3 · Descarga</b>Obtienes un único .json actualizado y lo importas con «Importar paquete».</div>
+  </div>
+
+  <ul class="log" id="log" hidden></ul>
+
+  <section id="work" hidden>
+    <div class="sh">Diseños en el paquete</div>
+    <div class="basebox" id="basebox" hidden></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Buscar por nombre o ID…" aria-label="Buscar">
+      <button class="sm danger" id="clear" type="button">Vaciar todo</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="none" hidden><h3>SIN RESULTADOS</h3><span>Ningún diseño coincide con la búsqueda o el filtro.</span></div>
+  </section>
+</main>
+
+<div class="dock" id="dock" hidden>
+  <div class="in">
+    <input type="text" id="pname" maxlength="60" value="Mi paquete Starfall" aria-label="Nombre del paquete">
+    <button class="sm" id="dedupe" type="button" hidden>Quitar conflictos</button>
+    <button class="cta" id="dl" type="button">Descargar paquete</button>
+    <div class="msg" id="msg" hidden></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const KINDS = {
+    starfall_character_template: { k: 'char', l: 'Personaje', sec: 'character', ic: '🧑‍🚀' },
+    starfall_laser_pistol_template: { k: 'las', l: 'Pistola láser', sec: 'weapon', ic: '🔫' },
+    starfall_saber_template: { k: 'wpn', l: 'Sable', sec: 'weapon', ic: '⚔️' },
+    starfall_tool_template: { k: 'tool', l: 'Herramientas', sec: 'tool', ic: '⛏️' },
+    starfall_trail_template: { k: 'trail', l: 'Estela', sec: 'trail', ic: '✨' }
+  };
+  const RAR = p => p === 0 ? ['Estándar', '#9aa7bd'] : p < 400 ? ['Raro', '#6cb8ff'] : p < 700 ? ['Épico', '#c18bff'] : ['Legendario', '#ffb54a'];
+  const $ = id => document.getElementById(id);
+  const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  const val = x => isObj(x) && 'value' in x ? x.value : x;
+  const get = (o, p) => p.split('.').reduce((a, k) => a == null ? undefined : a[k], o);
+  const HEX = /^#[0-9a-fA-F]{6}$/;
+
+  /* ---- lógica pura (probada aparte) ---- */
+  // LOGIC-START
+  function describe(it) {   // lee lo básico de un diseño; devuelve {error} si no es una plantilla de Starfall
+    if (!isObj(it) || !isObj(it.template_info)) return { error: 'No tiene «template_info»: no parece una plantilla de Starfall.' };
+    const tn = it.template_info.name;
+    if (tn === 'starfall_bundle') return { error: 'Un paquete no puede ir dentro de otro paquete.' };
+    const K = KINDS[tn]; if (!K) return { error: 'Plantilla desconocida «' + tn + '».' };
+    const s = it[K.sec]; if (!isObj(s) || !isObj(s.identity)) return { error: 'Falta la sección «' + K.sec + '.identity».' };
+    const g = p => val(get(s, p)), id = g('identity.id'), name = g('identity.display_name'), pr = g('identity.price_credits');
+    if (typeof id !== 'string' || !id.trim()) return { error: 'Falta el ID (identity.id).' };
+    if (typeof name !== 'string' || !name.trim()) return { error: 'Falta el nombre (identity.display_name).' };
+    let col = g('store.accent_color') || g('blade.main');
+    if (!(typeof col === 'string' && HEX.test(col))) col = null;
+    return { kind: K.k, label: K.l, icon: K.ic, id: id.trim(), name: name.trim(), price: Number.isInteger(pr) ? pr : null, color: col, data: it };
+  }
+  function expand(json) {   // un archivo puede ser un diseño suelto, un paquete {items:[…]} o una lista […]
+    if (Array.isArray(json)) return json;
+    if (isObj(json) && isObj(json.template_info) && json.template_info.name === 'starfall_bundle') return Array.isArray(json.items) ? json.items : null;
+    if (isObj(json) && !isObj(json.template_info)) for (const k of ['items', 'skins', 'designs', 'disenos', 'diseños', 'list', 'lista']) if (Array.isArray(json[k])) return json[k];   // archivos grandes hechos a mano con otra cabecera
+    return [json];
+  }
+  function conflicts(list) {   // marca los que comparten ID o nombre con otro distinto
+    const ids = new Map(), names = new Map();
+    list.forEach(e => { (ids.get(e.id) || ids.set(e.id, []).get(e.id)).push(e); const n = e.name.toLowerCase(); (names.get(n) || names.set(n, []).get(n)).push(e); });
+    list.forEach(e => { e.why = ids.get(e.id).length > 1 ? 'ID repetido «' + e.id + '»' : names.get(e.name.toLowerCase()).length > 1 ? 'Nombre repetido «' + e.name + '»' : ''; });
+    return list.filter(e => e.why).length;
+  }
+  function addItems(list, items, src, tag) {   // devuelve {added, same, bad:[…]}; un diseño idéntico a otro ya añadido se omite
+    const out = { added: 0, same: 0, bad: [] };
+    items.forEach((it, i) => {
+      const d = describe(it); if (d.error) { out.bad.push({ src, n: i + 1, error: d.error }); return; }
+      const j = JSON.stringify(it);
+      if (list.some(e => e.id === d.id && e.json === j)) { out.same++; return; }
+      d.json = j; d.src = src; d.tag = tag || 'new'; list.push(d); out.added++;
+    });
+    return out;
+  }
+  function makeBundle(list, name) {
+    return { template_info: { name: 'starfall_bundle', game: 'Starfall', version: '1.0' }, bundle_info: { name: name || 'Mi paquete Starfall', count: list.length, created: new Date().toISOString() }, items: list.map(e => e.data) };
+  }
+  // LOGIC-END
+
+  /* ---- interfaz ---- */
+  const L = []; let flt = 'all', qs = '', mode = 'add', base = null;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let tt = 0;
+  const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); };
+  const log = rows => {
+    const ul = $('log'); ul.innerHTML = rows.map(r => '<li class="' + r.c + '"><b>' + esc(r.a) + '</b><span>' + esc(r.b) + '</span></li>').join(''); ul.hidden = !rows.length;
+  };
+
+  async function readFiles(files, md) {
+    const rows = []; let added = 0, same = 0; const isBase = md === 'base', tag = isBase ? 'base' : (base ? 'new' : 'new');
+    for (const f of files) {
+      let txt;
+      try { txt = (await f.text()).replace(/^\uFEFF/, ''); } catch (e) { rows.push({ c: 'bad', a: f.name, b: 'No se pudo leer el archivo.' }); continue; }
+      let json; try { json = JSON.parse(txt); } catch (e) { rows.push({ c: 'bad', a: f.name, b: 'No es un JSON válido: ' + e.message }); continue; }
+      const items = expand(json);
+      if (!items || !items.length) { rows.push({ c: 'bad', a: f.name, b: 'El paquete está vacío o no tiene la lista «items».' }); continue; }
+      const r = addItems(L, items, f.name, tag); added += r.added; same += r.same;
+      if (isBase) { const nm = isObj(json) && isObj(json.bundle_info) && typeof json.bundle_info.name === 'string' ? json.bundle_info.name.trim() : ''; base = { file: f.name, name: nm || f.name.replace(/\.json$/i, ''), count: (base && base.file === f.name ? base.count : 0) + r.added + r.same }; if (nm) $('pname').value = nm.slice(0, 60); }
+      r.bad.forEach(b => rows.push({ c: 'bad', a: f.name + (items.length > 1 ? ' · elemento ' + b.n : ''), b: b.error }));
+      rows.push({ c: r.added ? 'good' : '', a: f.name, b: (r.added ? '+' + r.added + (r.added === 1 ? ' diseño' : ' diseños') : 'nada nuevo') + (r.same ? ' · ' + r.same + ' repetido' + (r.same === 1 ? '' : 's') + ' omitido' + (r.same === 1 ? '' : 's') : '') });
+    }
+    log(rows); render();
+    toast(isBase && base ? 'Paquete abierto: ' + base.count + (base.count === 1 ? ' diseño' : ' diseños') + '. Ahora añade lo nuevo.' : added ? '+' + added + (added === 1 ? ' diseño añadido' : ' diseños añadidos') : same ? 'Todo era repetido: no se añadió nada' : 'No se añadió ningún diseño');
+  }
+
+  function render() {
+    const bad = conflicts(L), n = L.length;
+    $('cnt').textContent = n + (n === 1 ? ' diseño' : ' diseños');
+    $('work').hidden = !n; $('dock').hidden = !n;
+    // filtros por tipo
+    const cs = {}; L.forEach(e => { cs[e.kind] = (cs[e.kind] || 0) + 1; });
+    const nw = L.filter(e => e.tag === 'new').length, bs = n - nw;
+    const order = [['all', 'Todos', n]].concat(base && nw ? [['new', 'Solo nuevos', nw]] : []).concat(Object.values(KINDS).map(K => [K.k, K.l, cs[K.k] || 0]).filter(x => x[2]));
+    const bb = $('basebox'); bb.hidden = !base;
+    if (base) bb.innerHTML = '<span>📂 Paquete base: <b>' + esc(base.name) + '</b> (' + esc(base.file) + ')</span><span><b>' + bs + '</b> del paquete</span><span class="nw">+' + nw + (nw === 1 ? ' nuevo' : ' nuevos') + '</span>';
+    if (!order.some(o => o[0] === flt)) flt = 'all';
+    $('chips').innerHTML = order.map(o => '<button type="button" class="sm' + (o[0] === flt ? ' on' : '') + '" data-f="' + o[0] + '">' + o[1] + ' · ' + o[2] + '</button>').join('');
+    const q = qs.trim().toLowerCase(), vis = L.filter(e => (flt === 'all' || (flt === 'new' ? e.tag === 'new' : e.kind === flt)) && (!q || e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q)));
+    $('none').hidden = !n || vis.length > 0;
+    $('grid').innerHTML = vis.map((e, i) => {
+      const r = RAR(e.price == null ? 0 : e.price), a = e.color || r[1], idx = L.indexOf(e);
+      return '<div class="card' + (e.why ? ' dup' : '') + '" style="--a:' + a + ';animation-delay:' + Math.min(i, 12) * 40 + 'ms"><div class="stg"><span class="tag" style="color:' + r[1] + '">' + r[0] + '</span><span class="tag k">' + esc(e.label) + '</span>' + (base ? '<span class="tag o' + (e.tag === 'new' ? ' nw' : '') + '">' + (e.tag === 'new' ? 'Nuevo' : 'Del paquete') + '</span>' : '') + '<i>' + e.icon + '</i></div>'
+        + '<h3>' + esc(e.name) + '</h3><p class="meta">ID <code>' + esc(e.id) + '</code><br>Archivo: ' + esc(e.src) + '</p>' + (e.why ? '<p class="warn">⚠ ' + esc(e.why) + '</p>' : '')
+        + '<div class="foot"><span class="pr">' + (e.price == null ? '—' : '◆ ' + e.price) + '</span><button type="button" class="sm danger" data-rm="' + idx + '">Quitar</button></div></div>';
+    }).join('');
+    $('dedupe').hidden = !bad;
+    const m = $('msg'); m.hidden = !bad; if (bad) m.textContent = '⚠ ' + bad + (bad === 1 ? ' diseño comparte' : ' diseños comparten') + ' ID o nombre con otro distinto. El juego rechazaría el repetido: quita uno de cada pareja (o usa «Quitar conflictos», que conserva el primero).';
+    $('dl').disabled = !n || !!bad; $('dl').textContent = base ? 'Descargar paquete actualizado' : 'Descargar paquete';
+  }
+
+  function download() {
+    if (!L.length || conflicts(L)) return;
+    const name = $('pname').value.trim() || 'Mi paquete Starfall', data = JSON.stringify(makeBundle(L, name), null, 2);
+    const slug = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'paquete';
+    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' })), a = document.createElement('a');
+    a.href = url; a.download = base ? base.file.replace(/\.json$/i, '') + '_actualizado.json' : 'starfall_' + slug + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    toast((base ? 'Paquete actualizado · ' : 'Descargado: ') + L.length + (L.length === 1 ? ' diseño' : ' diseños') + ' · ' + Math.max(1, Math.round(data.length / 1000)) + ' KB');
+  }
+
+  /* eventos */
+  const fi = $('file');
+  $('pick').addEventListener('click', () => { mode = 'add'; fi.click(); });
+  $('pickBase').addEventListener('click', () => { mode = 'base'; fi.click(); });
+  fi.addEventListener('change', () => { const fs = [...fi.files], md = mode; fi.value = ''; mode = 'add'; if (fs.length) readFiles(fs, md); });
+  const dr = $('drop');
+  ['dragenter', 'dragover'].forEach(ev => dr.addEventListener(ev, e => { e.preventDefault(); dr.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => dr.addEventListener(ev, e => { e.preventDefault(); dr.classList.remove('over'); }));
+  dr.addEventListener('drop', e => { const fs = [...(e.dataTransfer && e.dataTransfer.files || [])].filter(f => /\.json$/i.test(f.name) || f.type === 'application/json'); if (fs.length) readFiles(fs, 'add'); else toast('Suelta archivos .json'); });
+  addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { if (!dr.contains(e.target)) e.preventDefault(); });
+  $('q').addEventListener('input', e => { qs = e.target.value; render(); });
+  $('chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { flt = b.dataset.f; render(); } });
+  $('grid').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; const e0 = L[+b.dataset.rm]; if (!e0) return; L.splice(+b.dataset.rm, 1); render(); toast('Quitado: ' + e0.name); });
+  $('clear').addEventListener('click', () => { if (!L.length) return; if (confirm('¿Quitar los ' + L.length + ' diseños del paquete? Tus archivos originales no se tocan.')) { L.length = 0; base = null; log([]); render(); } });
+  $('dedupe').addEventListener('click', () => { const seen = new Set(), seenN = new Set(); let rm = 0; for (let i = 0; i < L.length;) { const e = L[i], n = e.name.toLowerCase(); if (seen.has(e.id) || seenN.has(n)) { L.splice(i, 1); rm++; } else { seen.add(e.id); seenN.add(n); i++; } } render(); toast('Quitados ' + rm + ' conflictos'); });
+  $('dl').addEventListener('click', download);
+  render();
+})();
+</script>
+</body>
+</html>
